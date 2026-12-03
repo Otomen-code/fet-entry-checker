@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>FET Diploma Entry Checker (Offline)</title>
+  <!-- Embedded Offline App Icon (No Internet Required) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M52 28v12M12 28l20-10 20 10-20 10z' fill='none' stroke='%23a5b4fc' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M20 32v10c6 6 18 6 24 0V32' fill='none' stroke='%23a5b4fc' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <!-- 100% Self-Contained Offline Stylesheet -->
+  <style>
+    :root {
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+
+      --indigo-50: #eef2ff;
+      --indigo-100: #e0e7ff;
+      --indigo-300: #a5b4fc;
+      --indigo-500: #6366f1;
+      --indigo-600: #4f46e5;
+      --indigo-700: #4338ca;
+      --indigo-900: #312e81;
+
+      --emerald-50: #ecfdf5;
+      --emerald-100: #d1fae5;
+      --emerald-200: #a7f3d0;
+      --emerald-400: #34d399;
+      --emerald-500: #10b981;
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+      --emerald-800: #065f46;
+      --emerald-900: #064e3b;
+
+      --amber-50: #fffbeb;
+      --amber-100: #fef3c7;
+      --amber-300: #fcd34d;
+      --amber-500: #f59e0b;
+      --amber-700: #b45309;
+      --amber-800: #92400e;
+      --amber-950: #451a03;
+
+      --rose-50: #fff1f2;
+      --rose-100: #ffe4e6;
+      --rose-200: #fecdd3;
+      --rose-300: #fda4af;
+      --rose-500: #f43f5e;
+      --rose-600: #e11d48;
+      --rose-700: #be123c;
+      --rose-800: #9f1239;
+      --rose-900: #881337;
+
+      --sky-100: #e0f2fe;
+      --sky-800: #075985;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: var(--slate-50);
+      color: var(--slate-900);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* App Shell */
+    .app-shell {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--slate-50);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Top App Bar */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: var(--slate-900);
+      color: #ffffff;
+      padding: 0.875rem 1rem;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 1rem;
+      background-color: rgba(99, 102, 241, 0.2);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--indigo-300);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-subtitle {
+      margin: 0.1rem 0 0;
+      font-size: 0.6875rem;
+      color: var(--slate-300);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      flex-shrink: 0;
+    }
+
+    .header-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+      border-radius: 0.75rem;
+      background-color: var(--slate-800);
+      border: 1px solid var(--slate-700);
+      color: var(--slate-200);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .header-btn:hover {
+      background-color: var(--slate-700);
+    }
+
+    .header-btn:active {
+      transform: scale(0.95);
+    }
+
+    .header-btn-icon {
+      width: 2.25rem;
+      height: 2.25rem;
+      padding: 0;
+    }
+
+    .header-btn-text {
+      padding: 0.5rem 0.75rem;
+    }
+
+    /* Main Content */
+    .app-main {
+      flex: 1;
+      padding-bottom: 5.75rem;
+    }
+
+    .tab-section {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* Live Status Card */
+    .status-card {
+      border-radius: 1.5rem;
+      padding: 1rem;
+      border: 1px solid var(--emerald-200);
+      background-color: var(--emerald-50);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .status-card.status-eligible {
+      background-color: var(--emerald-50);
+      border-color: var(--emerald-200);
+    }
+
+    .status-card.status-bridging {
+      background-color: var(--amber-50);
+      border-color: var(--amber-300);
+    }
+
+    .status-card.status-rejected {
+      background-color: var(--rose-50);
+      border-color: var(--rose-200);
+    }
+
+    .status-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .status-icon-wrap {
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .status-eligible .status-icon-wrap { background-color: var(--emerald-600); }
+    .status-bridging .status-icon-wrap { background-color: var(--amber-500); }
+    .status-rejected .status-icon-wrap { background-color: var(--rose-600); }
+
+    .status-text-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .status-eyebrow {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--slate-500);
+    }
+
+    .status-heading {
+      margin: 0.15rem 0 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .status-eligible .status-heading { color: var(--emerald-900); }
+    .status-bridging .status-heading { color: var(--amber-950); }
+    .status-rejected .status-heading { color: var(--rose-900); }
+
+    .status-detail {
+      margin: 0.25rem 0 0;
+      font-size: 0.75rem;
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--slate-700);
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.75rem;
+      background-color: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(203, 213, 225, 0.85);
+      color: var(--slate-700);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .copy-btn:hover { background-color: #ffffff; }
+    .copy-btn:active { transform: scale(0.95); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .stat-pill {
+      background-color: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-radius: 1rem;
+      padding: 0.5rem 0.5rem;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.625rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-500);
+    }
+
+    .stat-value {
+      margin-top: 0.15rem;
+      font-size: 0.875rem;
+      font-weight: 800;
+    }
+
+    .stat-ok { color: var(--emerald-700); }
+    .stat-bridging { color: var(--amber-700); }
+    .stat-fail { color: var(--rose-700); }
+
+    .core-rule-bar {
+      margin-top: 0.75rem;
+      padding-top: 0.625rem;
+      border-top: 1px solid rgba(15, 23, 42, 0.07);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.6875rem;
+      font-weight: 500;
+      color: var(--slate-600);
+    }
+
+    /* Subject Evaluation Cards */
+    .subject-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .subject-card {
+      background-color: #ffffff;
+      border-radius: 1.5rem;
+      padding: 1rem;
+      border: 1px solid var(--slate-200);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .subject-card.card-warning {
+      border-color: var(--amber-300);
+      background-color: rgba(255, 251, 235, 0.45);
+    }
+
+    .subject-card.card-danger {
+      border-color: var(--rose-300);
+      background-color: rgba(255, 241, 242, 0.45);
+    }
+
+    .subject-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .subject-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      flex-wrap: wrap;
+    }
+
+    .tag-badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 0.4rem;
+      font-size: 0.625rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .tag-fixed {
+      background-color: var(--slate-200);
+      color: var(--slate-600);
+    }
+
+    .tag-select {
+      background-color: var(--indigo-100);
+      color: var(--indigo-700);
+    }
+
+    .tag-category {
+      background-color: var(--slate-100);
+      color: var(--slate-600);
+      font-weight: 600;
+    }
+
+    .subject-name {
+      margin-top: 0.375rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--slate-900);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .picker-trigger {
+      background: none;
+      border: none;
+      padding: 0;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .picker-trigger:hover .subject-name {
+      color: var(--indigo-700);
+    }
+
+    .picker-name-row {
+      margin-top: 0.375rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .picker-name-row .subject-name {
+      margin-top: 0;
+    }
+
+    .picker-chevron {
+      color: var(--indigo-500);
+      flex-shrink: 0;
+    }
+
+    /* Grade Select Dropdown */
+    .grade-select {
+      appearance: none;
+      -webkit-appearance: none;
+      min-width: 5.15rem;
+      padding: 0.625rem 2rem 0.625rem 0.875rem;
+      border-radius: 1rem;
+      background-color: var(--slate-100);
+      border: 1px solid var(--slate-300);
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--slate-900);
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.7rem center;
+      background-size: 1rem;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .grade-select:hover {
+      background-color: var(--slate-200);
+    }
+
+    .grade-select:focus {
+      outline: none;
+      border-color: var(--indigo-500);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+    }
+
+    .subject-card-footer {
+      margin-top: 0.75rem;
+      padding-top: 0.625rem;
+      border-top: 1px solid var(--slate-100);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .grade-desc {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--slate-500);
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      flex-wrap: wrap;
+    }
+
+    .req-pill {
+      padding: 0.18rem 0.625rem;
+      border-radius: 9999px;
+      font-size: 0.6875rem;
+      font-weight: 700;
+    }
+
+    .pill-credit { background-color: var(--emerald-100); color: var(--emerald-800); }
+    .pill-pass { background-color: var(--sky-100); color: var(--sky-800); }
+    .pill-neutral { background-color: var(--slate-200); color: var(--slate-700); }
+    .pill-fail { background-color: var(--rose-100); color: var(--rose-800); }
+    .pill-warn-light { background-color: var(--amber-100); color: var(--amber-800); }
+
+    .flag-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.18rem 0.55rem;
+      border-radius: 9999px;
+      font-size: 0.625rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.02em;
+    }
+
+    .flag-danger { background-color: var(--rose-600); }
+    .flag-warning { background-color: var(--amber-500); }
+
+    /* Guide Cards */
+    .card-surface {
+      background-color: #ffffff;
+      border-radius: 1.5rem;
+      border: 1px solid var(--slate-200);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    .guide-rules-card {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .guide-header-row {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+    }
+
+    .guide-icon-box {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 0.875rem;
+      background-color: var(--indigo-100);
+      color: var(--indigo-700);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .guide-title {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--slate-900);
+    }
+
+    .guide-sub {
+      margin: 0.1rem 0 0;
+      font-size: 0.75rem;
+      color: var(--slate-500);
+    }
+
+    .info-callout {
+      padding: 0.75rem;
+      border-radius: 1rem;
+      background-color: var(--indigo-50);
+      border: 1px solid var(--indigo-100);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--indigo-900);
+      line-height: 1.5;
+    }
+
+    .rules-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      font-size: 0.75rem;
+      color: var(--slate-600);
+      line-height: 1.5;
+    }
+
+    .rules-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 9999px;
+      margin-top: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    .dot-emerald { background-color: var(--emerald-500); }
+    .dot-amber { background-color: var(--amber-500); }
+    .dot-rose { background-color: var(--rose-500); }
+
+    .scale-header {
+      padding: 0.75rem 1rem;
+      background-color: var(--slate-50);
+      border-bottom: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .scale-header h3 {
+      margin: 0;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--slate-700);
+    }
+
+    .scale-header span {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: var(--slate-500);
+    }
+
+    .grade-guide-row {
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--slate-100);
+    }
+
+    .grade-guide-row:last-child {
+      border-bottom: none;
+    }
+
+    .grade-guide-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .grade-box {
+      width: 2.5rem;
+      height: 2.25rem;
+      border-radius: 0.75rem;
+      background-color: var(--slate-100);
+      border: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.875rem;
+      font-weight: 800;
+      color: var(--slate-900);
+      flex-shrink: 0;
+    }
+
+    .grade-guide-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--slate-800);
+    }
+
+    .grade-guide-score {
+      font-size: 0.6875rem;
+      color: var(--slate-500);
+      margin-top: 0.1rem;
+    }
+
+    /* Footer */
+    .app-footer {
+      padding: 0.75rem 0 0.5rem;
+      text-align: center;
+    }
+
+    .footer-tag {
+      margin: 0;
+      font-size: 0.625rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--slate-400);
+    }
+
+    .footer-dev {
+      margin: 0.25rem 0 0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--slate-500);
+    }
+
+    .footer-dev strong {
+      color: var(--slate-700);
+      font-weight: 700;
+    }
+
+    .footer-note {
+      margin: 0.2rem 0 0;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: var(--indigo-700);
+    }
+
+    .offline-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      margin-top: 0.45rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      background-color: var(--emerald-50);
+      border: 1px solid var(--emerald-200);
+      color: var(--emerald-800);
+      font-size: 0.625rem;
+      font-weight: 700;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      z-index: 30;
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-top: 1px solid var(--slate-200);
+      padding: 0.5rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 1.25rem;
+      border-radius: 1rem;
+      color: var(--slate-500);
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .nav-item.active {
+      color: var(--indigo-700);
+    }
+
+    .nav-pill {
+      padding: 0.25rem 1.25rem;
+      border-radius: 9999px;
+      background-color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease;
+    }
+
+    .nav-item.active .nav-pill {
+      background-color: var(--indigo-100);
+    }
+
+    .nav-label {
+      font-size: 0.6875rem;
+      font-weight: 600;
+    }
+
+    .nav-item.active .nav-label {
+      font-weight: 700;
+    }
+
+    /* Modals & Bottom Sheet */
+    .modal-root {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+    }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+
+    .bottom-sheet {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      height: 85vh;
+      background-color: #ffffff;
+      border-radius: 1.5rem 1.5rem 0 0;
+      box-shadow: 0 -10px 35px rgba(15, 23, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .sheet-handle-wrap {
+      padding: 0.75rem 0 0.25rem;
+      display: flex;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sheet-handle {
+      width: 2.5rem;
+      height: 0.35rem;
+      border-radius: 9999px;
+      background-color: var(--slate-300);
+    }
+
+    .sheet-header {
+      padding: 0.5rem 1rem 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--slate-100);
+      flex-shrink: 0;
+    }
+
+    .sheet-header h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--slate-900);
+    }
+
+    .sheet-header p {
+      margin: 0.1rem 0 0;
+      font-size: 0.75rem;
+      color: var(--slate-500);
+    }
+
+    .close-circle-btn {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 9999px;
+      border: none;
+      background-color: var(--slate-100);
+      color: var(--slate-600);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .close-circle-btn:hover {
+      background-color: var(--slate-200);
+    }
+
+    .sheet-controls {
+      padding: 0.75rem;
+      background-color: var(--slate-50);
+      border-bottom: 1px solid var(--slate-200);
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+      flex-shrink: 0;
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.875rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--slate-400);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.65rem 2.25rem 0.65rem 2.5rem;
+      border-radius: 1rem;
+      background-color: #ffffff;
+      border: 1px solid var(--slate-300);
+      font-size: 0.875rem;
+      color: var(--slate-800);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--indigo-500);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 0.625rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 9999px;
+      border: none;
+      background-color: var(--slate-200);
+      color: var(--slate-600);
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chips-row {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      overflow-x: auto;
+      padding-bottom: 0.125rem;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .chips-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip-btn {
+      padding: 0.375rem 0.875rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid var(--slate-200);
+      background-color: #ffffff;
+      color: var(--slate-600);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .chip-btn.active {
+      background-color: var(--indigo-600);
+      border-color: var(--indigo-600);
+      color: #ffffff;
+    }
+
+    .subject-list-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .cat-sticky-header {
+      position: sticky;
+      top: 0;
+      background-color: rgba(255, 255, 255, 0.96);
+      padding: 0.375rem 0.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--slate-100);
+    }
+
+    .cat-sticky-title {
+      font-size: 0.6875rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--indigo-600);
+    }
+
+    .cat-sticky-count {
+      font-size: 0.625rem;
+      font-weight: 600;
+      color: var(--slate-400);
+    }
+
+    .cat-items {
+      margin-top: 0.375rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .subject-pick-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      border-radius: 1rem;
+      border: 1px solid transparent;
+      background-color: #ffffff;
+      color: var(--slate-700);
+      font-size: 0.85rem;
+      font-weight: 500;
+      line-height: 1.35;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+
+    .subject-pick-btn:hover {
+      background-color: var(--slate-50);
+    }
+
+    .subject-pick-btn.selected {
+      background-color: var(--indigo-50);
+      border-color: var(--indigo-300);
+      color: var(--indigo-900);
+      font-weight: 700;
+    }
+
+    .empty-state {
+      padding: 3rem 1rem;
+      text-align: center;
+      color: var(--slate-400);
+    }
+
+    .empty-state p {
+      margin: 0;
+    }
+
+    /* Info Dialog Modal */
+    .info-modal-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .info-dialog {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 26.25rem;
+      background-color: #ffffff;
+      border-radius: 1.5rem;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
+      overflow: hidden;
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+
+    .info-dialog-header {
+      padding: 1rem 1.25rem;
+      background-color: var(--slate-900);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .info-dialog-header h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .info-dialog-header p {
+      margin: 0.1rem 0 0;
+      font-size: 0.6875rem;
+      color: var(--slate-300);
+    }
+
+    .info-close-btn {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 9999px;
+      border: none;
+      background-color: var(--slate-800);
+      color: var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .info-dialog-body {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      font-size: 0.75rem;
+      color: var(--slate-700);
+      line-height: 1.55;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+
+    .info-dialog-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .info-dialog-footer {
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--slate-100);
+      text-align: center;
+    }
+
+    /* Snackbar / Toast */
+    .toast {
+      position: fixed;
+      bottom: 5rem;
+      left: 50%;
+      transform: translate(-50%, 0.75rem);
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast-inner {
+      background-color: var(--slate-900);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.625rem 1rem;
+      border-radius: 1rem;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Full-Width Edge-to-Edge Mobile App Container -->
+  <div class="app-shell">
+
+    <!-- Top App Bar -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-icon">
+          <!-- Academic Cap SVG -->
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">FET Diploma Entry Checker</h1>
+          <p class="brand-subtitle">SPM / SPMV Entry Requirement</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="infoBtn" type="button" title="Entry Rules &amp; Info" aria-label="Entry Rules and Developer Info" class="header-btn header-btn-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 16v-4"/>
+            <path d="M12 8h.01"/>
+          </svg>
+        </button>
+        <button id="resetBtn" type="button" title="Reset to default grades" class="header-btn header-btn-text">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span>Reset</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="app-main">
+
+      <!-- ==================== TAB 1: CHECKER VIEW ==================== -->
+      <section id="tabChecker" class="tab-section">
+
+        <!-- 4 Subject Evaluation Cards -->
+        <div class="subject-cards-list" id="subjectCardsContainer">
+          <!-- Rendered dynamically by JS -->
+        </div>
+
+        <!-- Live Application Status Card -->
+        <div id="statusCard" class="status-card status-eligible">
+          <div class="status-top">
+            <div class="status-left">
+              <div id="statusIconWrap" class="status-icon-wrap">
+                <!-- Dynamic Status Icon -->
+              </div>
+              <div class="status-text-wrap">
+                <div class="status-eyebrow">Application Status</div>
+                <h2 id="statusText" class="status-heading">Eligible</h2>
+                <p id="statusDetail" class="status-detail">All minimum entry criteria met.</p>
+              </div>
+            </div>
+
+            <button id="copyBtn" type="button" class="copy-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+              </svg>
+              <span>Copy</span>
+            </button>
+          </div>
+
+          <!-- Compact Breakdown Pills -->
+          <div class="stats-grid">
+            <div class="stat-pill">
+              <div class="stat-label">Credit/Pass</div>
+              <div id="pillOk" class="stat-value stat-ok">4 / 4</div>
+            </div>
+            <div class="stat-pill">
+              <div class="stat-label">Bridging</div>
+              <div id="pillBridging" class="stat-value stat-bridging">None</div>
+            </div>
+            <div class="stat-pill">
+              <div class="stat-label">Fail / TH</div>
+              <div id="pillFail" class="stat-value stat-fail">0</div>
+            </div>
+          </div>
+
+          <!-- Core Requirement Banner -->
+          <div class="core-rule-bar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 16v-4"/>
+              <path d="M12 8h.01"/>
+            </svg>
+            <span>Core Rule: Credit BM, Math, Science/Tech + Pass English</span>
+          </div>
+        </div>
+
+        <!-- App Footer with Developer Credit -->
+        <footer class="app-footer">
+          <p class="footer-tag">FOR SPM/V ENTRY REQUIREMENT ONLY (DIPLOMA)</p>
+          <p class="footer-dev">Developed by <strong>Mohamad Safiddin Mohd Tahir</strong></p>
+          <p class="footer-note">For Faculty of Engineering and Technology only.</p>
+          <div class="offline-badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            <span>100% Offline Ready</span>
+          </div>
+        </footer>
+
+      </section>
+
+      <!-- ==================== TAB 2: GRADE GUIDE VIEW ==================== -->
+      <section id="tabGuide" class="tab-section hidden">
+
+        <!-- Entry Rules Summary Card -->
+        <div class="card-surface guide-rules-card">
+          <div class="guide-header-row">
+            <div class="guide-icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="guide-title">Diploma Entry Rules (SPM/V)</h2>
+              <p class="guide-sub">Based on FET Requirement Official Sheet</p>
+            </div>
+          </div>
+
+          <div class="info-callout">
+            Core Requirement: Credit in Bahasa Melayu, Mathematics, and 1 Science/Technical subject + Pass in English.
+          </div>
+
+          <ul class="rules-list">
+            <li>
+              <span class="dot dot-emerald"></span>
+              <span><strong>Eligible:</strong> Credit (A+ to C) in Bahasa Melayu, Mathematics, and the Selected Subject, plus at least a Pass (A+ to E) in English.</span>
+            </li>
+            <li>
+              <span class="dot dot-amber"></span>
+              <span><strong>+ Bridging:</strong> If Mathematics <strong>or</strong> the Selected Subject is <strong>D</strong> or <strong>E</strong> (not credit), applicant must take <strong>both</strong> bridging courses (<strong>Mathematics &amp; Physics</strong>).</span>
+            </li>
+            <li>
+              <span class="dot dot-amber"></span>
+              <span><strong>+ Bahasa Kebangsaan A (MPU2222):</strong> If Bahasa Melayu is <strong>D</strong> or <strong>E</strong> (pass, not credit), applicant must attend <strong>Bahasa Kebangsaan A (MPU2222)</strong>.</span>
+            </li>
+            <li>
+              <span class="dot dot-amber"></span>
+              <span><strong>+ Remedial English (FBG0083):</strong> If English is <strong>G</strong> (Fail) or <strong>TH</strong> (Absent), applicant is <strong>not rejected</strong> and must attend <strong>Remedial English (FBG0083)</strong>.</span>
+            </li>
+            <li>
+              <span class="dot dot-rose"></span>
+              <span><strong>Rejected:</strong> Bahasa Melayu, Mathematics, or the Selected Subject has grade <strong>G</strong> (Fail) or <strong>TH</strong> (Absent from the exam).</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Official SPM Grading Scale Card -->
+        <div class="card-surface">
+          <div class="scale-header">
+            <h3>SPM Grading Scale</h3>
+            <span>11 Grades</span>
+          </div>
+          <div id="gradeGuideList">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- App Footer with Developer Credit -->
+        <footer class="app-footer">
+          <p class="footer-tag">FOR SPM/V ENTRY REQUIREMENT ONLY (DIPLOMA)</p>
+          <p class="footer-dev">Developed by <strong>Mohamad Safiddin Mohd Tahir</strong></p>
+          <p class="footer-note">For Faculty of Engineering and Technology only.</p>
+          <div class="offline-badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            <span>100% Offline Ready</span>
+          </div>
+        </footer>
+
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+      <button id="navChecker" type="button" class="nav-item active">
+        <div class="nav-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+        </div>
+        <span class="nav-label">Checker</span>
+      </button>
+
+      <button id="navGuide" type="button" class="nav-item">
+        <div class="nav-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+        </div>
+        <span class="nav-label">Grade Guide</span>
+      </button>
+    </nav>
+
+    <!-- ==================== SUBJECT PICKER BOTTOM SHEET MODAL ==================== -->
+    <div id="subjectModal" class="modal-root hidden">
+      <div id="modalBackdrop" class="modal-backdrop"></div>
+      <div class="bottom-sheet">
+        <div class="sheet-handle-wrap">
+          <div class="sheet-handle"></div>
+        </div>
+
+        <div class="sheet-header">
+          <div>
+            <h3>Select Subject</h3>
+            <p>All 81 SPM / STEM / SPMV subjects</p>
+          </div>
+          <button id="closeModalBtn" type="button" class="close-circle-btn" aria-label="Close">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="sheet-controls">
+          <div class="search-box">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input id="subjectSearchInput" type="text" placeholder="Search subject name..." class="search-input" />
+            <button id="clearSearchBtn" type="button" class="clear-search-btn hidden" aria-label="Clear search">✕</button>
+          </div>
+
+          <div id="categoryChips" class="chips-row">
+            <!-- Chips rendered by JS -->
+          </div>
+        </div>
+
+        <div id="subjectListContainer" class="subject-list-scroll">
+          <!-- Grouped subjects rendered by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== INFO / RULES MODAL ==================== -->
+    <div id="infoModal" class="modal-root info-modal-wrap hidden">
+      <div id="infoBackdrop" class="modal-backdrop"></div>
+      <div class="info-dialog">
+        <div class="info-dialog-header">
+          <div>
+            <h3>Entry Rules &amp; Info</h3>
+            <p>FET Diploma Entry Checker (Offline)</p>
+          </div>
+          <button id="closeInfoBtn" type="button" aria-label="Close info modal" class="info-close-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="info-dialog-body">
+          <div class="info-callout">
+            Core Rule: Credit in Bahasa Melayu, Mathematics, and 1 Science/Technical subject + Pass in English.
+          </div>
+          <ul class="info-dialog-list">
+            <li><strong>Credit (A+ to C):</strong> Score 0–6. Required for BM, Math, and Selected Subject.</li>
+            <li><strong>Bridging (Math &amp; Physics):</strong> If Math <strong>or</strong> Selected Subject is <strong>D</strong> or <strong>E</strong>, applicant must take <strong>both</strong> Mathematics &amp; Physics bridging courses.</li>
+            <li><strong>Bahasa Kebangsaan A (MPU2222):</strong> Required if Bahasa Melayu is <strong>D</strong> or <strong>E</strong> (pass, not credit).</li>
+            <li><strong>Remedial English (FBG0083):</strong> If English is <strong>G</strong> or <strong>TH</strong>, applicant is not rejected and must attend <strong>Remedial English (FBG0083)</strong>.</li>
+            <li><strong>Fail / Absent (G, TH):</strong> Marks the application as <strong>Rejected</strong> for BM, Math, or the Selected Subject.</li>
+          </ul>
+          <div class="info-dialog-footer">
+            <p class="footer-tag">FOR SPM/V ENTRY REQUIREMENT ONLY (DIPLOMA)</p>
+            <p class="footer-dev">Developed by <strong>Mohamad Safiddin Mohd Tahir</strong></p>
+            <p class="footer-note">For Faculty of Engineering and Technology only.</p>
+            <div class="offline-badge">100% Offline Ready • No Internet Required</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ANDROID SNACKBAR / TOAST ==================== -->
+    <div id="toast" class="toast">
+      <div class="toast-inner">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span id="toastMessage">Result copied to clipboard</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // 1. Official 11-Grade Lookup Table (W1:Y11 + TH = Rejected/Score 10)
+      const GRADES = [
+        { grade: 'A+', desc: 'Highest distinction', score: 0 },
+        { grade: 'A',  desc: 'High distinction', score: 1 },
+        { grade: 'A-', desc: 'Strong pass', score: 2 },
+        { grade: 'B+', desc: 'Good pass', score: 3 },
+        { grade: 'B',  desc: 'Satisfactory pass', score: 4 },
+        { grade: 'C+', desc: 'Above minimum credit', score: 5 },
+        { grade: 'C',  desc: 'Minimum credit', score: 6 },
+        { grade: 'D',  desc: 'Pass, but not a credit', score: 7 },
+        { grade: 'E',  desc: 'Low pass, not a credit', score: 8 },
+        { grade: 'G',  desc: 'Fail', score: 9 },
+        { grade: 'TH', desc: 'Absent from the exam', score: 10 }
+      ];
+
+      const GRADE_MAP = Object.fromEntries(GRADES.map(g => [g.grade, g]));
+
+      // 2. Exact 81 Subjects List Grouped by Category (N3:O83)
+      const SUBJECT_CATEGORIES = [
+        {
+          category: 'SPM',
+          subjects: [
+            'Bahasa Melayu (Malay Language)',
+            'Bahasa Inggeris (English Language)',
+            'Matematik (Mathematics)',
+            'Sejarah (History)',
+            'Sains (Science)',
+            'Pendidikan Islam or Pendidikan Moral'
+          ]
+        },
+        {
+          category: 'STEM A',
+          subjects: [
+            'Matematik Tambahan (Additional Mathematics)',
+            'Fizik (Physics)',
+            'Kimia (Chemistry)',
+            'Biologi (Biology)',
+            'Sains Tambahan (Additional Science)',
+            'Bahasa Cina (Chinese)',
+            'Bahasa Tamil (Tamil)',
+            'Bahasa Arab (Arabic)',
+            'Bahasa Iban',
+            'Bahasa Kadazandusun',
+            'Bahasa Semai',
+            'Bahasa Punjabi',
+            'Literature in English / Kesusasteraan Melayu / Kesusasteraan Cina / Kesusasteraan Tamil',
+            'Prinsip Perakaunan (Principles of Accounting)',
+            'Perniagaan (Business)',
+            'Ekonomi (Economics)',
+            'Geografi (Geography)',
+            'Tasawwur Islam, Pendidikan Al-Quran dan Al-Sunnah, and Pendidikan Syariah Islamiah',
+            'Bible Knowledge'
+          ]
+        },
+        {
+          category: 'SPMV',
+          subjects: [
+            'Automotive Technology',
+            'Electrical Technology',
+            'Electronic Technology',
+            'Welding Technology',
+            'Industrial Machining Technology',
+            'Cooling & Air Conditioning Technology',
+            'Construction Technology',
+            'Accounting',
+            'Business Management',
+            'Administrative Secretarial Science',
+            'Marketing & Retail Management',
+            'Banking and Insurance',
+            'Database Management Systems & Web Application',
+            'Culinary Arts',
+            'Bakery and Pastry',
+            'Fashion Design Technology',
+            'Early Childhood Education',
+            'Agro-Mechanization Technology',
+            'Food Processing Technology',
+            'Biotechnology',
+            'Horticulture and Landscape'
+          ]
+        },
+        {
+          category: 'STEM B',
+          subjects: [
+            'Sains Tambahan (Additional Science)',
+            'Grafik Komunikasi Teknikal (GKT)',
+            'Reka Cipta',
+            'Pengajian Kejuruteraan Awam',
+            'Pengajian Kejuruteraan Elektrik dan Elektronik',
+            'Pengajian Kejuruteraan Mekanikal',
+            'Lukisan Kejuruteraan',
+            'Sains Komputer',
+            'Sains Rumah Tangga',
+            'Sains Pertanian',
+            'Asas Kelestarian (offered in selected schools)'
+          ]
+        },
+        {
+          category: 'STEM C',
+          subjects: [
+            'Sains Sukan',
+            'Pendawaian Domestik',
+            'Kerja Paip Domestik',
+            'Pembinaan Domestik',
+            'Menservis Peralatan Elektrik Domestik',
+            'Produksi Reka Tanda',
+            'Hiasan Dalaman',
+            'Pembuatan Perabot',
+            'Reka Bentuk Grafik Digital',
+            'Produksi Multimedia',
+            'Katering dan Penyajian',
+            'Pemprosesan Makanan',
+            'Rekaan dan Jahitan Pakaian',
+            'Penjagaan Muka dan Penggayaan Rambut',
+            'Asuhan dan Pendidikan Awal Kanan-Kanak',
+            'Gerantologi Asas dan Geriatik',
+            'Menservis Automobil',
+            'Kimpalan Arka dan Gas',
+            'Menservis Motosikal',
+            'Menservis Peralatan Penyejukan dan Penyaman Udara',
+            'Landskap dan Nurseri',
+            'Tanaman Makanan',
+            'Akuakultur dan Haiwan Rekreasi',
+            'Pertanian'
+          ]
+        }
+      ];
+
+      // 3. Application State
+      const DEFAULT_STATE = {
+        bmGrade: 'C',
+        mathGrade: 'C',
+        electiveSubject: 'Fizik (Physics)',
+        electiveCategory: 'STEM A',
+        electiveGrade: 'C',
+        englishGrade: 'C',
+        activeTab: 'checker',
+        modalCategory: 'All',
+        modalSearch: ''
+      };
+
+      let state = { ...DEFAULT_STATE };
+
+      // 4. DOM References
+      const els = {
+        statusCard: document.getElementById('statusCard'),
+        statusIconWrap: document.getElementById('statusIconWrap'),
+        statusText: document.getElementById('statusText'),
+        statusDetail: document.getElementById('statusDetail'),
+        pillOk: document.getElementById('pillOk'),
+        pillBridging: document.getElementById('pillBridging'),
+        pillFail: document.getElementById('pillFail'),
+        subjectCardsContainer: document.getElementById('subjectCardsContainer'),
+        gradeGuideList: document.getElementById('gradeGuideList'),
+        infoBtn: document.getElementById('infoBtn'),
+        infoModal: document.getElementById('infoModal'),
+        infoBackdrop: document.getElementById('infoBackdrop'),
+        closeInfoBtn: document.getElementById('closeInfoBtn'),
+        resetBtn: document.getElementById('resetBtn'),
+        copyBtn: document.getElementById('copyBtn'),
+        tabChecker: document.getElementById('tabChecker'),
+        tabGuide: document.getElementById('tabGuide'),
+        navChecker: document.getElementById('navChecker'),
+        navGuide: document.getElementById('navGuide'),
+        subjectModal: document.getElementById('subjectModal'),
+        modalBackdrop: document.getElementById('modalBackdrop'),
+        closeModalBtn: document.getElementById('closeModalBtn'),
+        subjectSearchInput: document.getElementById('subjectSearchInput'),
+        clearSearchBtn: document.getElementById('clearSearchBtn'),
+        categoryChips: document.getElementById('categoryChips'),
+        subjectListContainer: document.getElementById('subjectListContainer'),
+        toast: document.getElementById('toast'),
+        toastMessage: document.getElementById('toastMessage')
+      };
+
+      // 5. Core Evaluation Engine
+      function evaluate() {
+        const rows = [
+          {
+            key: 'bm',
+            name: 'Bahasa Melayu (Malay Language)',
+            badge: 'FIXED',
+            grade: state.bmGrade,
+            isSelectable: false
+          },
+          {
+            key: 'math',
+            name: 'Matematik (Mathematics)',
+            badge: 'FIXED',
+            grade: state.mathGrade,
+            isSelectable: false
+          },
+          {
+            key: 'elective',
+            name: state.electiveSubject,
+            badge: 'SELECT',
+            category: state.electiveCategory,
+            grade: state.electiveGrade,
+            isSelectable: true
+          },
+          {
+            key: 'english',
+            name: 'Bahasa Inggeris (English Language)',
+            badge: 'FIXED',
+            grade: state.englishGrade,
+            isSelectable: false
+          }
+        ];
+
+        const evaluatedRows = rows.map(row => {
+          const gInfo = GRADE_MAP[row.grade] || GRADE_MAP['C'];
+          const score = gInfo.score;
+          const isGOrTh = (row.grade === 'G' || row.grade === 'TH');
+          const isFail = row.key === 'english' ? false : isGOrTh;
+          let isOk = false;
+          let isBridging = false;
+          let isBmMpu = false;
+          let isEngRemedial = false;
+
+          if (row.key === 'bm') {
+            isOk = score <= 6;
+            isBmMpu = (score === 7 || score === 8);
+          } else if (row.key === 'math' || row.key === 'elective') {
+            isOk = score <= 6;
+            isBridging = (score === 7 || score === 8);
+          } else if (row.key === 'english') {
+            isOk = score <= 8;
+            isEngRemedial = isGOrTh;
+          }
+
+          const reqLabel = score <= 6 ? 'Credit' : 'Not Credit';
+
+          return {
+            ...row,
+            desc: gInfo.desc,
+            score,
+            isOk,
+            isBridging,
+            isBmMpu,
+            isEngRemedial,
+            isFail,
+            reqLabel
+          };
+        });
+
+        const okCount = evaluatedRows.filter(r => r.isOk).length;
+        const needsBridging = evaluatedRows.some(r => r.isBridging);
+        const needsBmMpu = evaluatedRows.some(r => r.isBmMpu);
+        const needsEngRemedial = evaluatedRows.some(r => r.isEngRemedial);
+        const failedSubjects = evaluatedRows.filter(r => r.isFail).map(r => r.name);
+
+        let statusType = 'eligible';
+        let display = '';
+        let detail = '';
+
+        if (failedSubjects.length > 0) {
+          statusType = 'rejected';
+          display = 'Rejected >> ' + failedSubjects.join(', ');
+          detail = 'BM, Mathematics, or Selected Subject has grade G (Fail) or TH (Absent).';
+        } else {
+          const parts = ['Eligible'];
+          const reqDetails = [];
+
+          if (needsBridging) {
+            parts.push('+ Bridging');
+            reqDetails.push('take both bridging courses (Mathematics & Physics)');
+          }
+          if (needsBmMpu) {
+            parts.push('+ Bahasa Kebangsaan A (MPU2222)');
+            reqDetails.push('attend Bahasa Kebangsaan A (MPU2222)');
+          }
+          if (needsEngRemedial) {
+            parts.push('+ Remedial English (FBG0083)');
+            reqDetails.push('attend Remedial English (FBG0083)');
+          }
+
+          display = parts.join(' ');
+
+          if (reqDetails.length > 0) {
+            statusType = 'bridging';
+            const formattedReqs = reqDetails.length === 1
+              ? reqDetails[0]
+              : reqDetails.slice(0, -1).join(', ') + ' and ' + reqDetails[reqDetails.length - 1];
+            detail = `Must ${formattedReqs}.`;
+          } else {
+            statusType = 'eligible';
+            detail = 'All minimum entry criteria met.';
+          }
+        }
+
+        return {
+          rows: evaluatedRows,
+          okCount,
+          needsBridging,
+          needsBmMpu,
+          needsEngRemedial,
+          failCount: failedSubjects.length,
+          statusType,
+          display,
+          detail
+        };
+      }
+
+      // 6. Render Checker View
+      function renderChecker() {
+        const result = evaluate();
+
+        const icons = {
+          eligible: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+          bridging: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+          rejected: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`
+        };
+
+        els.statusCard.className = `status-card status-${result.statusType}`;
+        els.statusIconWrap.innerHTML = icons[result.statusType];
+        els.statusText.textContent = result.display;
+        els.statusDetail.textContent = result.detail;
+
+        els.pillOk.textContent = `${result.okCount} / 4`;
+        els.pillBridging.textContent = result.needsBridging ? 'Math & Phy' : 'None';
+        els.pillFail.textContent = String(result.failCount);
+
+        els.subjectCardsContainer.innerHTML = result.rows.map(row => {
+          let cardStateClass = '';
+          if (row.isFail) cardStateClass = 'card-danger';
+          else if (row.isBridging || row.isBmMpu || row.isEngRemedial) cardStateClass = 'card-warning';
+
+          let reqPillClass = row.score <= 6
+            ? 'pill-credit'
+            : (row.key === 'english' && row.score <= 8 ? 'pill-pass' : 'pill-neutral');
+
+          let reqPillText = row.reqLabel;
+          if (row.isFail) {
+            reqPillClass = 'pill-fail';
+            reqPillText = row.grade === 'TH' ? 'Absent (TH)' : 'Fail (G)';
+          } else if (row.isEngRemedial) {
+            reqPillClass = 'pill-warn-light';
+            reqPillText = row.grade === 'TH' ? 'Absent (TH)' : 'Fail (G)';
+          } else if ((row.key === 'english' || row.key === 'bm') && row.score > 6 && row.score <= 8) {
+            reqPillText = 'Not Credit (Pass)';
+          }
+
+          let flagTag = '';
+          if (row.isFail) {
+            flagTag = `<span class="flag-pill flag-danger">REJECTED</span>`;
+          } else if (row.isBridging) {
+            flagTag = `<span class="flag-pill flag-warning">+ BRIDGING (MATH &amp; PHY)</span>`;
+          } else if (row.isBmMpu) {
+            flagTag = `<span class="flag-pill flag-warning">+ MPU2222</span>`;
+          } else if (row.isEngRemedial) {
+            flagTag = `<span class="flag-pill flag-warning">+ FBG0083</span>`;
+          }
+
+          const titleHtml = row.isSelectable
+            ? `<button type="button" data-action="open-picker" class="picker-trigger">
+                <div class="badge-row">
+                  <span class="tag-badge tag-select">SELECT</span>
+                  <span class="tag-badge tag-category">${escapeHtml(row.category)}</span>
+                </div>
+                <div class="picker-name-row">
+                  <span class="subject-name">${escapeHtml(row.name)}</span>
+                  <svg class="picker-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </div>
+              </button>`
+            : `<div>
+                <span class="tag-badge tag-fixed">FIXED</span>
+                <div class="subject-name">${escapeHtml(row.name)}</div>
+              </div>`;
+
+          const optionsHtml = GRADES.map(g =>
+            `<option value="${g.grade}" ${g.grade === row.grade ? 'selected' : ''}>${g.grade}</option>`
+          ).join('');
+
+          return `
+            <div class="subject-card ${cardStateClass}">
+              <div class="subject-card-top">
+                <div class="subject-info">${titleHtml}</div>
+                <div style="flex-shrink:0;">
+                  <label class="sr-only" for="grade-${row.key}">Grade for ${escapeHtml(row.name)}</label>
+                  <select id="grade-${row.key}" data-grade-key="${row.key}" class="grade-select">
+                    ${optionsHtml}
+                  </select>
+                </div>
+              </div>
+              <div class="subject-card-footer">
+                <span class="grade-desc">${escapeHtml(row.desc)}</span>
+                <div class="pill-group">
+                  <span class="req-pill ${reqPillClass}">${reqPillText}</span>
+                  ${flagTag}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Bind Grade Select Events
+        els.subjectCardsContainer.querySelectorAll('select[data-grade-key]').forEach(sel => {
+          sel.addEventListener('change', (e) => {
+            const key = e.target.getAttribute('data-grade-key');
+            const val = e.target.value;
+            if (key === 'bm') state.bmGrade = val;
+            else if (key === 'math') state.mathGrade = val;
+            else if (key === 'elective') state.electiveGrade = val;
+            else if (key === 'english') state.englishGrade = val;
+            renderChecker();
+          });
+        });
+
+        // Bind Open Subject Picker
+        const openPickerBtn = els.subjectCardsContainer.querySelector('[data-action="open-picker"]');
+        if (openPickerBtn) {
+          openPickerBtn.addEventListener('click', openSubjectModal);
+        }
+      }
+
+      // 7. Render Grade Guide Tab
+      function renderGradeGuide() {
+        els.gradeGuideList.innerHTML = GRADES.map(g => {
+          let badgeClass = 'pill-credit';
+          let tagText = 'Credit';
+          if (g.score === 7 || g.score === 8) {
+            badgeClass = 'pill-warn-light';
+            tagText = 'Pass (No Credit)';
+          } else if (g.score === 9) {
+            badgeClass = 'pill-fail';
+            tagText = 'Fail';
+          } else if (g.score === 10) {
+            badgeClass = 'pill-fail';
+            tagText = 'Rejected (Absent)';
+          }
+
+          return `
+            <div class="grade-guide-row">
+              <div class="grade-guide-left">
+                <span class="grade-box">${g.grade}</span>
+                <div>
+                  <div class="grade-guide-title">${escapeHtml(g.desc)}</div>
+                  <div class="grade-guide-score">Score: ${g.score === 10 ? 'TH (Rejected)' : g.score}</div>
+                </div>
+              </div>
+              <span class="req-pill ${badgeClass}" style="flex-shrink:0;">${tagText}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 8. Subject Picker Modal Logic
+      function openSubjectModal() {
+        els.subjectModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        renderModalChips();
+        renderModalSubjects();
+        setTimeout(() => els.subjectSearchInput.focus(), 180);
+      }
+
+      function closeSubjectModal() {
+        els.subjectModal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+
+      function renderModalChips() {
+        const categories = ['All', ...SUBJECT_CATEGORIES.map(c => c.category)];
+        els.categoryChips.innerHTML = categories.map(cat => {
+          const active = state.modalCategory === cat ? 'active' : '';
+          return `<button type="button" data-chip="${cat}" class="chip-btn ${active}">${cat}</button>`;
+        }).join('');
+
+        els.categoryChips.querySelectorAll('button[data-chip]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.modalCategory = btn.getAttribute('data-chip');
+            renderModalChips();
+            renderModalSubjects();
+          });
+        });
+      }
+
+      function renderModalSubjects() {
+        const query = state.modalSearch.trim().toLowerCase();
+        const filteredGroups = SUBJECT_CATEGORIES
+          .filter(group => state.modalCategory === 'All' || group.category === state.modalCategory)
+          .map(group => ({
+            category: group.category,
+            subjects: group.subjects.filter(s => s.toLowerCase().includes(query))
+          }))
+          .filter(group => group.subjects.length > 0);
+
+        if (filteredGroups.length === 0) {
+          els.subjectListContainer.innerHTML = `
+            <div class="empty-state">
+              <p style="font-size:0.875rem; font-weight:600;">No subjects found</p>
+              <p style="font-size:0.75rem; margin-top:0.25rem;">Try a different keyword or category</p>
+            </div>
+          `;
+          return;
+        }
+
+        els.subjectListContainer.innerHTML = filteredGroups.map(group => `
+          <div>
+            <div class="cat-sticky-header">
+              <span class="cat-sticky-title">${group.category}</span>
+              <span class="cat-sticky-count">${group.subjects.length} subjects</span>
+            </div>
+            <div class="cat-items">
+              ${group.subjects.map(subj => {
+                const isSelected = subj === state.electiveSubject && group.category === state.electiveCategory;
+                return `
+                  <button
+                    type="button"
+                    data-pick-subject="${escapeAttr(subj)}"
+                    data-pick-category="${group.category}"
+                    class="subject-pick-btn ${isSelected ? 'selected' : ''}"
+                  >
+                    <span>${escapeHtml(subj)}</span>
+                    ${isSelected ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg>` : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `).join('');
+
+        els.subjectListContainer.querySelectorAll('button[data-pick-subject]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.electiveSubject = btn.getAttribute('data-pick-subject');
+            state.electiveCategory = btn.getAttribute('data-pick-category');
+            closeSubjectModal();
+            renderChecker();
+          });
+        });
+      }
+
+      // 9. Tab Switching
+      function switchTab(tab) {
+        state.activeTab = tab;
+        if (tab === 'checker') {
+          els.tabChecker.classList.remove('hidden');
+          els.tabGuide.classList.add('hidden');
+          els.navChecker.classList.add('active');
+          els.navGuide.classList.remove('active');
+        } else {
+          els.tabChecker.classList.add('hidden');
+          els.tabGuide.classList.remove('hidden');
+          els.navGuide.classList.add('active');
+          els.navChecker.classList.remove('active');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // 10. Copy Result Summary (Offline & iFrame Safe)
+      function copyResultToClipboard() {
+        const result = evaluate();
+        const extraCourses = [];
+        if (result.failCount === 0 && result.needsBridging) {
+          extraCourses.push('Bridging Courses: Mathematics & Physics');
+        }
+        if (result.failCount === 0 && result.needsBmMpu) {
+          extraCourses.push('Required Subject: Bahasa Kebangsaan A (MPU2222)');
+        }
+        if (result.failCount === 0 && result.needsEngRemedial) {
+          extraCourses.push('Required Subject: Remedial English (FBG0083)');
+        }
+
+        const lines = [
+          '*FET Diploma Entry Requirement Check*',
+          '------------------------------------',
+          ...result.rows.map((r, i) => `${i + 1}. ${r.name}: *${r.grade}* (${r.desc})`),
+          '------------------------------------',
+          `Status: *${result.display}*`,
+          ...(extraCourses.length ? extraCourses : []),
+          `(Credit/Pass: ${result.okCount}/4 | Bridging: ${result.needsBridging ? 'Math & Physics' : 'None'} | Fail/TH: ${result.failCount})`
+        ];
+        const summaryText = lines.join('\n');
+
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = summaryText;
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea);
+          showToast('Result copied to clipboard');
+        } catch (err) {
+          showToast('Unable to copy result');
+        }
+      }
+
+      // 11. Toast Notification Helper
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toastMessage.textContent = msg;
+        els.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.remove('show');
+        }, 2200);
+      }
+
+      // 12. Escaping Helpers
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function escapeAttr(str) {
+        return String(str).replace(/"/g, '&quot;');
+      }
+
+      // 13. Event Listeners
+      els.infoBtn.addEventListener('click', () => {
+        els.infoModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      });
+
+      const closeInfoModal = () => {
+        els.infoModal.classList.add('hidden');
+        document.body.style.overflow = '';
+      };
+
+      els.closeInfoBtn.addEventListener('click', closeInfoModal);
+      els.infoBackdrop.addEventListener('click', closeInfoModal);
+
+      els.resetBtn.addEventListener('click', () => {
+        state = { ...DEFAULT_STATE, activeTab: state.activeTab };
+        renderChecker();
+        showToast('Reset to default grades');
+      });
+
+      els.copyBtn.addEventListener('click', copyResultToClipboard);
+      els.navChecker.addEventListener('click', () => switchTab('checker'));
+      els.navGuide.addEventListener('click', () => switchTab('guide'));
+      els.closeModalBtn.addEventListener('click', closeSubjectModal);
+      els.modalBackdrop.addEventListener('click', closeSubjectModal);
+
+      els.subjectSearchInput.addEventListener('input', (e) => {
+        state.modalSearch = e.target.value;
+        els.clearSearchBtn.classList.toggle('hidden', !state.modalSearch);
+        renderModalSubjects();
+      });
+
+      els.clearSearchBtn.addEventListener('click', () => {
+        state.modalSearch = '';
+        els.subjectSearchInput.value = '';
+        els.clearSearchBtn.classList.add('hidden');
+        renderModalSubjects();
+        els.subjectSearchInput.focus();
+      });
+
+      // Initialize App
+      renderChecker();
+      renderGradeGuide();
+    })();
+  </script>
+</body>
+</html>
